@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Тьютор — Интерактивный чат</title>
+    <!-- Подключаем шрифт Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome для иконок (опционально, для атмосферы) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Сбрасываем базовые отступы и задаём box-sizing */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #FCFAF6; /* основной фон страницы */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: #2c3e2f; /* тёмный, но мягкий оттенок для текста */
+        }
+
+        /* Главный контейнер чата — минимализм, воздух, скругления */
+        .chat-container {
+            width: 100%;
+            max-width: 1000px; /* комфортная ширина на десктопе */
+            background-color: #ffffff; /* белый фон самого чата, чистый минимализм */
+            border-radius: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03); /* очень лёгкая тень */
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(159, 200, 102, 0.15); /* тонкий акцентный контур */
+        }
+
+        /* Шапка — Тьютор, лёгкая линия снизу */
+        .chat-header {
+            padding: 24px 28px;
+            background-color: #FCFAF6;
+            border-bottom: 1px solid #9FC866; /* свежая зелёная полоска */
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tutor-icon {
+            background-color: #9FC866;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px; /* чуть скруглённый квадрат, современно */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            box-shadow: 0 6px 12px rgba(159, 200, 102, 0.18);
+        }
+
+        .tutor-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tutor-name {
+            font-weight: 600;
+            font-size: 1.3rem;
+            color: #2A3C1F; /* тёмный лесной оттенок, гармония с зеленью */
+            letter-spacing: -0.01em;
+        }
+
+        .tutor-status {
+            font-size: 0.8rem;
+            color: #6a7c5e;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #9FC866;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Окно сообщений — прокрутка, отзывчивое */
+        .chat-messages {
+            flex: 1;
+            padding: 28px 28px 20px;
+            background-color: #FCFAF6; /* плавный переход, воздух */
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: 520px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        /* Стили сообщений — минимализм, только пузырьки */
+        .message {
+            display: flex;
+            align-items: flex-end;
+            max-width: 80%;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .tutor-message {
+            align-self: flex-start;
+        }
+
+        .message-bubble {
+            padding: 16px 20px;
+            border-radius: 22px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            font-weight: 400;
+            word-wrap: break-word;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.01);
+        }
+
+        .user-message .message-bubble {
+            background-color: #9FC866; /* акцентный цвет для пользователя */
+            color: #1e2a14;           /* глубокий тёмный для контраста */
+            border-bottom-right-radius: 6px;
+            font-weight: 450;
+            margin-left: 10px;
+        }
+
+        .tutor-message .message-bubble {
+            background-color: #ffffff;
+            color: #2c3e2f;
+            border: 1px solid #e8ede2;
+            border-bottom-left-radius: 6px;
+        }
+
+        /* аватарка тьютора в сообщении (маленькая) */
+        .tutor-avatar {
+            width: 32px;
+            height: 32px;
+            background-color: #9FC866;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .user-avatar-placeholder {
+            width: 32px;
+            height: 32px;
+            margin-left: 10px;
+            flex-shrink: 0;
+        }
+
+        /* время сообщения — невесомое */
+        .message-time {
+            font-size: 0.65rem;
+            color: #9eb191;
+            margin-top: 5px;
+            padding-left: 6px;
+            font-weight: 300;
+        }
+
+        /* область ввода */
+        .chat-input-area {
+            display: flex;
+            align-items: center;
+            background-color: #FCFAF6;
+            padding: 20px 28px 24px;
+            border-top: 1px solid rgba(159, 200, 102, 0.25);
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background-color: white;
+            border-radius: 50px;
+            padding: 4px 4px 4px 20px;
+            border: 1px solid #e7ece0;
+            transition: all 0.15s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.01);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #9FC866;
+            box-shadow: 0 0 0 3px rgba(159, 200, 102, 0.1);
+        }
+
+        #messageInput {
+            flex: 1;
+            border: none;
+            padding: 14px 8px 14px 0;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95rem;
+            background: transparent;
+            outline: none;
+            color: #2a3c1f;
+        }
+
+        #messageInput::placeholder {
+            color: #bac9af;
+            font-weight: 300;
+        }
+
+        .btn-send {
+            background-color: #9FC866;
+            border: none;
+            border-radius: 50px;
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: 0.15s;
+            flex-shrink: 0;
+            box-shadow: 0 6px 14px rgba(159, 200, 102, 0.3);
+        }
+
+        .btn-send:hover {
+            background-color: #8eb558;
+            transform: scale(0.97);
+        }
+
+        .btn-send i {
+            pointer-events: none;
+        }
+
+        /* легенда, что это прототип */
+        .disclaimer {
+            width: 100%;
+            text-align: center;
+            color: #b3c8a3;
+            font-size: 0.7rem;
+            font-weight: 400;
+            margin-top: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        /* Адаптивность: мобильные устройства */
+        @media screen and (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .chat-container {
+                border-radius: 24px;
+            }
+            .chat-header {
+                padding: 18px 20px;
+            }
+            .tutor-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            .tutor-name {
+                font-size: 1.1rem;
+            }
+            .chat-messages {
+                padding: 20px 20px 16px;
+                max-height: 480px;
+            }
+            .message {
+                max-width: 90%;
+            }
+            .message-bubble {
+                padding: 14px 18px;
+                font-size: 0.9rem;
+            }
+            .chat-input-area {
+                padding: 16px 20px 20px;
+            }
+            .input-wrapper {
+                padding-left: 16px;
+            }
+            #messageInput {
+                padding: 12px 6px 12px 0;
+            }
+            .btn-send {
+                width: 48px;
+                height: 48px;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Анимация появления сообщений */
+        @keyframes fadeIn {
+            from { opacity: 0.6; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Стили для простого скролла */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f2f5ef;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #cbdcc1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Шапка: Тьютор + статус -->
+        <div class="chat-header">
+            <div class="tutor-icon">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div class="tutor-info">
+                <span class="tutor-name">Тьютор</span>
+                <span class="tutor-status">
+                    <span class="status-dot"></span> Всегда рядом · AI-агент
+                </span>
+            </div>
+        </div>
+
+        <!-- Окно переписки -->
+        <div class="chat-messages" id="chatMessages">
+            <!-- Приветственное сообщение от Тьютора (загружается автоматически) -->
+            <div class="message tutor-message">
+                <div class="tutor-avatar">
+                    <i class="fas fa-robot" style="font-size: 0.9rem;"></i>
+                </div>
+                <div>
+                    <div class="message-bubble">
+                        Здравствуйте! Я — ваш Тьютор. Задайте вопрос, и я помогу разобраться. 📚
+                    </div>
+                    <div class="message-time">только что</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Нижняя панель: инпут и кнопка -->
+        <div class="chat-input-area">
+            <div class="input-wrapper">
+                <input type="text" id="messageInput" placeholder="Напишите сообщение..." autofocus>
+            </div>
+            <button class="btn-send" id="sendButton">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+            <div class="disclaimer">
+                <span>Тьютор на базе ИИ (API будет добавлено)</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // DOM-элементы
+            const chatMessages = document.getElementById('chatMessages');
+            const messageInput = document.getElementById('messageInput');
+            const sendButton = document.getElementById('sendButton');
+
+            // Вспомогательная функция для прокрутки чата вниз
+            function scrollToBottom() {
+                chatMessages.scrollTo({
+                    top: chatMessages.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }
+
+            // Генерация времени (ЧЧ:ММ)
+            function getCurrentTime() {
+                const now = new Date();
+                const hours = now.getHours().toString().padStart(2, '0');
+                const minutes = now.getMinutes().toString().padStart(2, '0');
+                return `${hours}:${minutes}`;
+            }
+
+            // Функция добавления сообщения пользователя
+            function addUserMessage(text) {
+                if (!text.trim()) return false;
+
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message user-message';
+
+                // структура: пузырёк + пустой плейсхолдер для отступа (чтобы сохранить сетку)
+                const bubbleWrapper = document.createElement('div');
+                bubbleWrapper.style.display = 'flex';
+                bubbleWrapper.style.flexDirection = 'column';
+                bubbleWrapper.style.alignItems = 'flex-end';
+
+                const bubble = document.createElement('div');
+                bubble.className = 'message-bubble';
+                bubble.textContent = text;
+
+                const timeSpan = document.createElement('div');
+                timeSpan.className = 'message-time';
+                timeSpan.textContent = getCurrentTime();
+
+                bubbleWrapper.appendChild(bubble);
+                bubbleWrapper.appendChild(timeSpan);
+
+                // Placeholder для аватарки пользователя (просто пустой блок, сохраняем зеркальность)
+                const userPlaceholder = document.createElement('div');
+                userPlaceholder.className = 'user-avatar-placeholder';
+
+                messageDiv.appendChild(bubbleWrapper);
+                messageDiv.appendChild(userPlaceholder);
+
+                chatMessages.appendChild(messageDiv);
+                scrollToBottom();
+                return true;
+            }
+
+            // Функция "умного" ответа от Тьютора (имитация AI-агента)
+            function generateTutorReply(userQuestion) {
+                // База знаний / прототип диалога. Тьютор отвечает по-разному в зависимости от вопроса.
+                const lowerCaseQuestion = userQuestion.toLowerCase().trim();
+
+                if (lowerCaseQuestion.includes('привет') || lowerCaseQuestion.includes('здравствуй') || lowerCaseQuestion.includes('добрый')) {
+                    return 'Приветствую! Чем могу помочь сегодня? 😊';
+                }
+                else if (lowerCaseQuestion.includes('как дела') || lowerCaseQuestion.includes('как ты')) {
+                    return 'Спасибо, у меня всё отлично! Я здесь, чтобы помогать вам. Задавайте вопросы.';
+                }
+                else if (lowerCaseQuestion.includes('что ты умеешь') || lowerCaseQuestion.includes('функции')) {
+                    return 'Я — Тьютор. Могу объяснять сложные темы, помогать с домашними заданиями, отвечать на вопросы по программированию, математике, языкам и многому другому. А вскоре я подключусь к мощной AI-модели!';
+                }
+                else if (lowerCaseQuestion.includes('html') || lowerCaseQuestion.includes('css') || lowerCaseQuestion.includes('js')) {
+                    return 'Интересный вопрос по веб-разработке! Я могу помочь с основами HTML, CSS, JavaScript. Например, посмотрите на этот чат — он написан с использованием этих технологий.';
+                }
+                else if (lowerCaseQuestion.includes('спасибо') || lowerCaseQuestion.includes('благодарю')) {
+                    return 'Всегда пожалуйста! Рад помочь. 😌';
+                }
+                else if (lowerCaseQuestion.includes('ai') || lowerCaseQuestion.includes('апи') || lowerCaseQuestion.includes('api') || lowerCaseQuestion.includes('искусственный интеллект')) {
+                    return 'Отличный вопрос! Я спроектирован как интерфейс для AI-агента. API будет интегрировано для доступа к большим языковым моделям. Это позволит мне давать ещё более точные и глубокие ответы.';
+                }
+                else {
+                    // Умный отклик по умолчанию (нейтральный, но персонализированный)
+                    const defaultReplies = [
+                        'Интересно! Давайте разберём эту тему подробнее. Что именно вас интересует?',
+                        'Хороший запрос. Я смогу дать развёрнутый ответ, как только подключусь к AI-модели. Пока я работаю в демо-режиме. Задайте другой вопрос!',
+                        'Благодарю за вопрос. Я учусь и становлюсь умнее с каждым днём. Скоро здесь будет настоящий AI-тьютор.',
+                        'Спрашивайте ещё! Я использую базу знаний. Если нужна помощь с конкретной темой — напишите.',
+                        'Записал ваш вопрос. В финальной версии я буду давать персонализированные ответы как AI-тьютор.'
+                    ];
+                    return defaultReplies[Math.floor(Math.random() * defaultReplies.length)];
+                }
+            }
+
+            // Добавление ответа Тьютора
+            function addTutorMessage(text) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message tutor-message';
+
+                // Аватарка
+                const avatar = document.createElement('div');
+                avatar.className = 'tutor-avatar';
+                avatar.innerHTML = '<i class="fas fa-robot"></i>';
+
+                // Контейнер с текстом и временем
+                const textContainer = document.createElement('div');
+                
+                const bubble = document.createElement('div');
+                bubble.className = 'message-bubble';
+                bubble.textContent = text;
+
+                const timeSpan = document.createElement('div');
+                timeSpan.className = 'message-time';
+                timeSpan.textContent = getCurrentTime();
+
+                textContainer.appendChild(bubble);
+                textContainer.appendChild(timeSpan);
+
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(textContainer);
+
+                chatMessages.appendChild(messageDiv);
+                scrollToBottom();
+            }
+
+            // Обработка отправки сообщения
+            function handleSendMessage() {
+                const messageText = messageInput.value.trim();
+                if (messageText === '') return;
+
+                // 1. Сообщение пользователя
+                addUserMessage(messageText);
+                
+                // 2. Очищаем поле ввода
+                messageInput.value = '';
+
+                // 3. Эмулируем "печатание" тьютора (небольшая задержка для реализма)
+                //    Имитация задержки ответа от сервера
+                setTimeout(() => {
+                    const tutorReply = generateTutorReply(messageText);
+                    addTutorMessage(tutorReply);
+                }, 600); // 600ms как будто Тьютор задумался
+            }
+
+            // Навешиваем события
+            sendButton.addEventListener('click', handleSendMessage);
+
+            // Отправка по нажатию Enter
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault(); // Предотвращаем перенос строки
+                    handleSendMessage();
+                }
+            });
+
+            // Фокус в поле при загрузке (удобно для мобильных и десктопа)
+            window.addEventListener('load', function() {
+                messageInput.focus();
+                // Прокрутка вниз, если контент не влезает (приветственное сообщение может быть длинным)
+                scrollToBottom();
+            });
+
+            // Дополнительно: эмуляция ответа на "потерю фокуса" — опционально, но добавим маленький автокомплит
+            // чтобы тьютор казался проактивным (можно убрать или оставить)
+            // через 3 секунды после загрузки предложить помощь
+            setTimeout(() => {
+                // Чтобы не нагромождать, но покажем дружелюбность — только если нет сообщений кроме приветствия?
+                const messagesCount = chatMessages.children.length;
+                if (messagesCount === 1) {
+                    // это только приветственное сообщение тьютора
+                    addTutorMessage('Можете написать мне что угодно, я отвечу в демо-режиме. Позже подключу мощный AI! ✨');
+                }
+            }, 1800);
+        })();
+    </script>
+
+    <!-- 
+        Интерфейс готов. 
+        Цветовая палитра: #FCFAF6 (фон), #9FC866 (акцент).
+        Шрифт Montserrat.
+        Адаптация под мобильные устройства.
+        В коде эмулируется диалог с AI-агентом; логика generateTutorReply — это основа для будущей привязки API.
+    -->
+</body>
+</html>
